@@ -118,6 +118,25 @@ describe('parse', () => {
     expect(parse(csv)).toMatchObject(parsed)
   })
 
+  test.each([
+    ['月7', [[[1], [6]]]],
+    ['月8', [[[1], [7]]]],
+    ['月7-8', [[[1], [6, 7]]]],
+    ['月7,8', [[[1], [6, 7]]]],
+    ['月5-8', [[[1], [4, 5, 6, 7]]]],
+    ['月5,6\n月7,8', [[[1], [4, 5, 6, 7]]]],
+    [
+      '火7,8,木7-8',
+      [
+        [[2], [6, 7]],
+        [[4], [6, 7]],
+      ],
+    ],
+  ])('7th and 8th periods: %j', (periodStr, periods) => {
+    const csv = `"0000000","","","","","","${periodStr}","","","","","","","","","","0000000","","2021-03-04 19:02:24"`
+    expect(parse(csv)['0000000']).toMatchObject({ periodStr, periods })
+  })
+
   test('Multi periods series', () => {
     // One day for one line
     {
