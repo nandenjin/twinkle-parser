@@ -156,20 +156,26 @@ export default function parse(csvData: string): KDBData {
     // Sort terms
     terms.sort()
 
-    // Concat consequtive period expressions
-    for (let i = 0; i < periods.length; i++) {
-      const a = periods[i]
-      for (let j = i + 1; j < periods.length; j++) {
-        const b = periods[j]
-        if (arrayUtil.isEqual(a[0], b[0])) {
-          const union = arrayUtil.union(a[1], b[1])
-          if (arrayUtil.isConsecutiveN(union)) {
-            a[1] = union
-            periods.splice(j, 1)
-          }
+    // A later merge can fill a gap in an earlier period expression.
+    let merged: boolean
+    do {
+      merged = false
+      for (let i = 0; i < periods.length; i++) {
+        const a = periods[i]
+        for (let j = i + 1; j < periods.length; j++) {
+          const b = periods[j]
+          if (!arrayUtil.isEqual(a[0], b[0])) continue
+
+          const union = arrayUtil.union(a[1], b[1]).sort((x, y) => x - y)
+          if (!arrayUtil.isConsecutiveN(union)) continue
+
+          a[1] = union
+          periods.splice(j, 1)
+          j--
+          merged = true
         }
       }
-    }
+    } while (merged)
 
     // Remove duplications
     terms = arrayUtil.removeDuplication(terms)
