@@ -52,6 +52,27 @@ describe('CLI', () => {
     })
   })
 
+  test('Array output retains course IDs when filtering fields', done => {
+    const pathToSample = path.resolve(__dirname, './data/sample.csv')
+    exec(pathToBin + ' --array ' + pathToSample + ' --fields title',
+      (error, stdout, stderr) => {
+        if (error) {
+          done(error)
+          return
+        }
+        try {
+          expect(JSON.parse(stdout)).toEqual([
+            { id: 'AB10001', title: '授業名' },
+            { id: 'AB10501', title: '授業名' },
+          ])
+          expect(stderr).toBe('')
+          done()
+        } catch (e) {
+          done(e)
+        }
+      })
+  })
+
   test('Basic with fields option', done => {
     const pathToSample = path.resolve(__dirname, './data/sample.csv')
     const parsed = {

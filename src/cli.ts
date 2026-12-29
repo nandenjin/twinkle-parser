@@ -3,7 +3,7 @@ import path from 'path'
 import parseArgs from 'minimist'
 import consola from 'consola'
 import iconv from 'iconv-lite'
-import { default as parse, FIELD_KEYS, KDBCourse } from '.'
+import { default as parse, FIELD_KEYS, KDBCourse, KDBCourseWithId, parseArray } from '.'
 import { repairCSV } from './util/csv'
 
 export interface CLIOutput {
@@ -15,7 +15,7 @@ interface PackageJSON {
 }
 
 export default function (pkg: PackageJSON, _argv: string[]): number {
-  const argv = parseArgs(_argv.slice(2))
+  const argv = parseArgs(_argv.slice(2), { boolean: ['array'] })
 
   // * Help
   if (argv.h || argv.help) {
@@ -26,6 +26,7 @@ Usage: twinkle-parser PATH_TO_SOURCE_CSV
 Options:
 -o FILENAME / --out FILENAME : Export JSON to specified file
 -p / --pretty : Prettify output
+--array : Export an array with the course ID on each item
 --fields : Fields to be included (comma-separated, specifing all if not set)
 -h / --help : See this help
 -v / --version : Print version info
@@ -74,15 +75,12 @@ Options:
     )
   }
 
-  const parsed = parse(csvData)
-  const result: CLIOutput = {}
+  const result: CLIOutput | KDBCourseWithId[] = argv.array ? parseArray(csvData) : parse(csvData)
 
-  for (const id in parsed) {
-    result[id] = parsed[id]
-
-    for (const key in parsed[id]) {
+  for (const course of Object.values<Partial<KDBCourse>>(result)) {
+    for (const key of FIELD_KEYS) {
       if (!fields.includes(key)) {
-        delete result[id][key as keyof KDBCourse]
+        delete course[key as keyof KDBCourse]
       }
     }
   }
