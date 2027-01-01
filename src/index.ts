@@ -8,6 +8,7 @@ import * as arrayUtil from './util/array'
 
 // Export data types
 export { KDBData, KDBCourse }
+export type KDBCourseWithId = KDBCourse & { id: string }
 
 export const FIELD_KEYS = [
   'title',
@@ -31,6 +32,13 @@ export const FIELD_KEYS = [
   // 'requirements',
   'updatedAt',
 ]
+
+/**
+ * Parse CSV into a course array with the course ID on each item.
+ */
+export function parseArray(csvData: string): KDBCourseWithId[] {
+  return Object.entries(parse(csvData)).map(([id, course]) => ({ id, ...course }))
+}
 
 /**
  * Parse csv string to structured KDBData

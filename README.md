@@ -59,11 +59,16 @@ const data = parse('CSV string here') // -> KDBData
 | --------------------------- | ----------------------------------------------------------------- |
 | `-o PATH` / `--output PATH` | Export result to a file at the `PATH` instead of to stdout.       |
 | `-p` / `--pretty`           | Prettify json output.                                             |
+| `--array`                   | Export a JSON array with an `id` on each course, even when filtering fields |
 | `--fields`                  | Fields to be included (comma-separated, specifing all if not set) |
 | `-h` / `--help`             | Print help & usage.                                               |
 | `-v` / `--version`          | Print version info
 
 ## Output Format
+
+The CLI uses an object keyed by course ID by default. Pass `--array` for a JSON
+array with an `id` on each course. In the JavaScript API, import `parseArray`
+from `twinkle-parser` to get the same array format.
 
 ```jsonc
 {
