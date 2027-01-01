@@ -26,7 +26,7 @@
   "dependencies": {
     "consola": "^3.0.0",
     "csv-parse": "^7.0.0",
-    "iconv-lite": "^0.7.0",
+    "iconv-lite": "^1.0.0",
     "minimist": "^1.2.0"
   },
   "devDependencies": {
