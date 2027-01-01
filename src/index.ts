@@ -50,6 +50,12 @@ export default function parse(csvData: string): KDBData {
   }
 
   const DAYS_STR_INDEX = ['日', '月', '火', '水', '木', '金', '土']
+  // KDB may schedule classes in the 7th and 8th periods
+  const PERIOD_NUM = '1-8'
+  // Matches a period range (e.g. "1-8") or a single period (e.g. "7")
+  // at the beginning of a period string
+  const PERIOD_RANGE_RE = new RegExp(`^,?([${PERIOD_NUM}])-([${PERIOD_NUM}]),?`)
+  const PERIOD_RE = new RegExp(`^,?([${PERIOD_NUM}]),?`)
 
   for (const r of data) {
     const id = r[0]
@@ -112,7 +118,11 @@ export default function parse(csvData: string): KDBData {
     })
 
     periodStr.split(/\s|,(?=[月火水木金土日])/).forEach(period => {
-      ;(period.match(/([月火水木金土日・]+)([1-6,-]+)/g) || []).forEach(() => {
+      ;(
+        period.match(
+          new RegExp(`([月火水木金土日・]+)([${PERIOD_NUM},-]+)`, 'g')
+        ) || []
+      ).forEach(() => {
         const dayStr = RegExp.$1
         const perStr = RegExp.$2
 
@@ -124,7 +134,7 @@ export default function parse(csvData: string): KDBData {
         let pstr = perStr
 
         while (true) {
-          if (pstr.match(/^,?([1-6])-([1-6]),?/)) {
+          if (pstr.match(PERIOD_RANGE_RE)) {
             const s = +RegExp.$1 - 1
             const e = +RegExp.$2 - 1
 
@@ -135,7 +145,7 @@ export default function parse(csvData: string): KDBData {
             }
 
             pstr = pstr.replace(new RegExp(`^${RegExp.lastMatch}`), '')
-          } else if (pstr.match(/^,?([1-6]),?/)) {
+          } else if (pstr.match(PERIOD_RE)) {
             const p = +RegExp.$1 - 1
             ps.push(p)
 
