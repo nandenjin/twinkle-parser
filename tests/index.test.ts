@@ -118,6 +118,34 @@ describe('parse', () => {
     expect(parse(csv)).toMatchObject(parsed)
   })
 
+  test('Periods 7 and 8', () => {
+    const csv =
+      '"0000000","","","","","","月7-8\n火7,8\n水8\n木1-8","","","","","","","","","","0000000","","2021-03-04 19:02:24"'
+    const parsed: KDBData = {
+      '0000000': {
+        title: '',
+        type: 0,
+        unit: 0,
+        targets: [],
+        termStr: '',
+        terms: [],
+        periodStr: '月7-8\n火7,8\n水8\n木1-8',
+        periods: [
+          [[1], [6, 7]],
+          [[2], [6, 7]],
+          [[3], [7]],
+          [[4], [0, 1, 2, 3, 4, 5, 6, 7]],
+        ],
+        rooms: [],
+        instructors: [],
+        overview: '',
+        remarks: '',
+        updatedAt: 1614852144000,
+      },
+    }
+    expect(parse(csv)).toMatchObject(parsed)
+  })
+
   test('Multi periods series', () => {
     // One day for one line
     {
