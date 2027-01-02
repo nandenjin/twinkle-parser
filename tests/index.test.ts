@@ -283,6 +283,30 @@ describe('parse', () => {
     expect(parse(csv)).toMatchObject(parsed)
   })
 
+  test('Remove overlapping periods without changing the order of days', () => {
+    const csv =
+      '"EB10053","","","","","","金4\n火4-6\n金5-6\n金5-6","","","","","","","","","","EB10053","","2021-03-04 19:02:24"'
+    expect(parse(csv).EB10053.periods).toEqual([
+      [[5], [3, 4, 5]],
+      [[2], [3, 4, 5]],
+    ])
+  })
+
+  test('Merge out-of-order periods when a later entry fills the gap', () => {
+    const csv =
+      '"0000000","","","","","","月3\n月1\n月2\n月5","","","","","","","","","","0000000","","2021-03-04 19:02:24"'
+    expect(parse(csv)['0000000'].periods).toEqual([
+      [[1], [0, 1, 2]],
+      [[1], [4]],
+    ])
+  })
+
+  test('Revisit a split period when later ranges cover it', () => {
+    const csv =
+      '"0000000","","","","","","月1,4\n月1-2\n月3-4","","","","","","","","","","0000000","","2021-03-04 19:02:24"'
+    expect(parse(csv)['0000000'].periods).toEqual([[[1], [0, 1, 2, 3]]])
+  })
+
   test('Return empty array for unparsable period string', () => {
     const csv =
       '"0000000","","","","","","開講時限","","","","","","","","","","0000000","","2021-03-04 19:02:24"'
