@@ -112,7 +112,7 @@ export default function parse(csvData: string): KDBData {
     })
 
     periodStr.split(/\s|,(?=[月火水木金土日])/).forEach(period => {
-      ;(period.match(/([月火水木金土日・]+)([1-6,-]+)/g) || []).forEach(() => {
+      ;(period.match(/([月火水木金土日・]+)([1-8,-]+)/g) || []).forEach(() => {
         const dayStr = RegExp.$1
         const perStr = RegExp.$2
 
@@ -124,7 +124,7 @@ export default function parse(csvData: string): KDBData {
         let pstr = perStr
 
         while (true) {
-          if (pstr.match(/^,?([1-6])-([1-6]),?/)) {
+          if (pstr.match(/^,?([1-8])-([1-8]),?/)) {
             const s = +RegExp.$1 - 1
             const e = +RegExp.$2 - 1
 
@@ -135,7 +135,7 @@ export default function parse(csvData: string): KDBData {
             }
 
             pstr = pstr.replace(new RegExp(`^${RegExp.lastMatch}`), '')
-          } else if (pstr.match(/^,?([1-6]),?/)) {
+          } else if (pstr.match(/^,?([1-8]),?/)) {
             const p = +RegExp.$1 - 1
             ps.push(p)
 
